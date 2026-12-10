@@ -12,6 +12,40 @@
   };
   const pct = (x) => `${Math.round(x * 100)}%`;
 
+  /* ------------------------------------------------------------ hero: word follows the reel */
+  (() => {
+    const word = $("#cycle-word"), video = $("#reel"), label = $("#clip-label"), R = window.REEL;
+    if (!word) return;
+    const WORDS = ["perception", "planning", "acting", "reflecting"];
+    const setWord = (w) => {
+      if (word.textContent === w) return;
+      word.classList.add("swap");
+      setTimeout(() => { word.textContent = w; word.classList.remove("swap"); }, 320);
+    };
+    let synced = false;
+    if (video && R) {
+      const clipAt = (t) => R.clips.reduce((c, x) => (x.start <= t + 0.05 ? x : c), R.clips[0]);
+      let last = null;
+      video.addEventListener("timeupdate", () => {
+        synced = true;
+        const c = clipAt(video.currentTime);
+        if (c === last) return;
+        last = c;
+        setWord(c.word);
+        if (label) label.innerHTML = `Training data · <b>${c.task}</b>`;
+      });
+      // parallax, as on the reference page
+      let ticking = false;
+      window.addEventListener("scroll", () => {
+        if (ticking) return; ticking = true;
+        requestAnimationFrame(() => { video.style.transform = `translateY(${window.scrollY * 0.18}px)`; ticking = false; });
+      }, { passive: true });
+    }
+    // No video (blocked autoplay, reduced data): cycle on a timer instead.
+    let i = 0;
+    setInterval(() => { if (!synced || (video && video.paused)) setWord(WORDS[(i = (i + 1) % WORDS.length)]); }, 2400);
+  })();
+
   /* ------------------------------------------------------------ reveal */
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
