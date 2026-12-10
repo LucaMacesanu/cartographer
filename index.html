@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartographer: Spatial Grounding Bridges Navigation and Manipulation</title>
+<meta name="description" content="Cartographer is an agentic mobile manipulation system that grounds every stage of the perceive–plan–act–reflect loop in space. Every skill is executed by π-Atlas, a VLA conditioned on the target's robot-relative pose.">
+<meta property="og:title" content="Cartographer: Spatial Grounding Bridges Navigation and Manipulation in Long-Horizon Mobile Manipulation">
+<meta property="og:description" content="An LLM planner composes skills over a dynamic 3D scene graph; a single spatially grounded VLA, π-Atlas, executes them; a learned monitor decides when to advance or replan.">
+<meta property="og:image" content="https://lucamacesanu.github.io/cartographer/assets/img/teaser.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23c8941a' stroke-width='3'/%3E%3Cpath d='M16 2v8M16 22v8M2 16h8M22 16h8' stroke='%23c8941a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,900;1,9..144,500&family=Inter:wght@400;500;600&family=Tinos:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=1">
+</head>
+<body>
+
+<!-- ============================================================ hero -->
+<header class="intro" id="top">
+  <img class="bg" src="assets/img/hero_map.jpg" alt="">
+  <svg class="cutout" aria-hidden="true">
+    <defs>
+      <mask id="letters" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#fff"/>
+        <text x="50%" y="40%" text-anchor="middle" fill="#000">CARTOGRAPHER</text>
+      </mask>
+    </defs>
+    <rect width="100%" height="100%" fill="#0d141c" fill-opacity=".8" mask="url(#letters)"/>
+    <text x="50%" y="40%" text-anchor="middle" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2">CARTOGRAPHER</text>
+  </svg>
+  <h1 class="sr-only">Cartographer</h1>
+  <div class="note">
+    <p class="subtitle">Spatial Grounding Bridges Navigation and Manipulation in Long-Horizon Mobile Manipulation</p>
+    <p class="status">[ IN SUBMISSION ]</p>
+    <p class="authors">
+      <span><a href="https://lucamacesanu.wixsite.com/lucamacesanu">Luca Macesanu</a>¹,</span>
+      <span><a href="https://adityx23.github.io/adityapatil/">Aditya Patil</a>¹,</span>
+      <span><a href="https://hannibalofbarca.github.io/">Archit Sharma</a>¹,</span>
+      <span>Kamil Imam¹,</span>
+      <span>Ivan Cholakov¹,</span>
+      <span><a href="https://engineering.nyu.edu/faculty/christopher-clark">Christopher M. Clark</a>¹<sup>‡</sup>,</span>
+      <span><a href="https://engineering.nyu.edu/faculty/chen-feng">Chen Feng</a>¹<sup>‡</sup>,</span>
+      <span><a href="https://juexzz.github.io/">Juexiao Zhang</a>¹<sup>‡</sup></span>
+    </p>
+    <p class="affil-key"><span>¹ New York University</span><span>‡ Co-advising</span></p>
+  </div>
+  <p class="caption">Above: Gaussian-splat render of our lab, the three-room environment the robot works in.</p>
+  <div class="hint" aria-hidden="true">Scroll
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+</header>
+
+<main>
+  <!-- ========================================================== links -->
+  <nav class="links" aria-label="Project links">
+    <span class="btn soon" title="Coming soon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+      Paper <small>coming soon</small></span>
+    <span class="btn soon" title="Coming soon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+      Code <small>coming soon</small></span>
+    <span class="btn soon" title="Coming soon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>
+      Video <small>coming soon</small></span>
+  </nav>
+
+  <!-- ========================================================== teaser -->
+  <figure class="teaser zoom rv" id="fig1">
+    <img src="assets/img/teaser.jpg" alt="Cartographer bringing food from the fridge to the table: four subtasks drawn over a Gaussian-splat render of the lab, with the spatial memory inset and the perceive, plan, act, reflect loop below." width="1200" height="1142">
+    <figcaption><b>Fig. 1. <span class="ca">Cartographer</span> bringing food from the fridge to the table.</b>
+      The planner splits the task into four subtasks (top) and grounds each in the spatial memory, which every stage reads (bottom right).
+      At step 2, <span class="ca">π-Atlas</span> receives only the subtask and the target's position <i>p</i> relative to the robot (crosshair on the fridge),
+      and completes the skill from its head camera (insets, target boxed). Reflect confirms each subtask (green ticks); step 2 succeeds after one replan and retry (red mark).
+      The memory is updated as the food moves from the fridge to the table.</figcaption>
+  </figure>
+
+  <!-- ========================================================== abstract -->
+  <section class="abstract rv">
+    <h3>Abstract</h3>
+    <p>Long-horizon mobile manipulation requires a robot to act across rooms in scenes that keep changing. Existing systems either pair maps with rigid skills,
+      tie learned policies to static scenes, or rely on spatially imprecise Vision-Language-Action (VLA) models. We present <span class="ca">Cartographer</span>,
+      an agentic mobile manipulation system in which an LLM planner composes atomic skills over a 3D scene graph built from a continuously updated map, and
+      passes each skill a spatial target. All skills are executed by a single policy, <span class="ca">π-Atlas</span>, a VLA fine-tuned to take the target's
+      pose in the robot's base frame, and a learned monitor tells the planner when to advance or replan. Because the policy sees only a robot-relative pose
+      rather than the map, changes in object placement reduce to reaching a relative location and executing a short-horizon skill once the target is in view.
+      We hypothesize that using spatial information explicitly at every stage of this perceive–plan–act–reflect loop improves mobile manipulation:
+      specifically, that pose conditioning improves skill execution over language-only and dense-map conditioning, and that the full system completes
+      long-horizon tasks more reliably than prior systems. In preliminary real-world trials, <span class="ca">Cartographer</span> achieves a higher success
+      rate than two prior systems on each of three long-horizon tasks, and <span class="ca">π-Atlas</span> outperforms language-only and dense-map
+      conditioning. We outline a larger evaluation, with more rollouts, tasks, and variations, to test these hypotheses and the system's generalization.</p>
+  </section>
+
+  <!-- ========================================================== chapters -->
+  <nav class="chapters" aria-label="Page sections">
+    <a href="#why">Why space?</a>
+    <a href="#method">Method</a>
+    <a href="#setup">Setup</a>
+    <a href="#results">Results</a>
+    <a href="#conclusion">Conclusion</a>
+    <a href="#cite">Citation</a>
+  </nav>
+
+  <!-- ========================================================== intro -->
+  <section class="block" id="why">
+    <h3 class="rv">Telling a robot <em>where</em> to act</h3>
+    <p class="rv">Long-horizon mobile manipulation chains navigation, manipulation, and interaction with articulated objects across rooms, in scenes that keep
+      changing as people and the robot move things around. Operating reliably in such a space requires a spatial memory that is persistent, updated online,
+      and queryable by whatever component decides what to do next.</p>
+    <p class="rv">Prior work meets this requirement only in part. Map-based systems such as BUMBLE and DynaMem keep a semantic map but execute hand-designed skills,
+      so every behavior must be engineered. Learned policies coupled to 3D scene representations either assume a pre-scanned static scene or consume dense
+      features learned over a prior map, which ties the policy's input to one scene. VLAs such as π<sub>0.5</sub> keep no spatial memory at all and carry
+      long-horizon context in language.</p>
+    <p class="rv">Language alone underspecifies space: “open the cabinet” struggles to single out <em>which</em> cabinet when there are several. And long-horizon
+      tasks are compositional: moving the destination of “carry the milk from the fridge” from the coffee table to a bedroom nightstand is a simple change for
+      a person, yet it can take the task out of the training distribution.</p>
+    <p class="rv"><b>The key design choice:</b> <span class="ca">π-Atlas</span> never reads the map. It receives only the target's pose relative to the robot,
+      which the planner obtains from the scene graph. A cabinet two meters ahead is specified the same way in the kitchen as in the workshop. Long-horizon
+      generalization thus reduces to reaching a relative location and executing a short-horizon skill in view of the target, while the planner absorbs the
+      combinatorial structure of the task.</p>
+
+    <div class="hypothesis rv">
+      <div class="tag">Hypothesis</div>
+      <p>Using spatial information explicitly at every stage of the perceive–plan–act–reflect loop improves the performance of mobile manipulation systems.</p>
+      <ul>
+        <li><b>H1.</b> Conditioning the policy on a robot-relative target pose improves skill execution over language-only and dense-map conditioning, most for navigation and out-of-view targets.</li>
+        <li><b>H2.</b> The full system completes long-horizon tasks more reliably than prior systems.</li>
+      </ul>
+    </div>
+
+    <ol class="contrib rv">
+      <li><span>01</span><b class="ca">Cartographer</b>, an agentic system that composes atomic skills over a 3D scene graph of a dynamically mapped scene, passes each skill a spatial target, and closes the loop with a learned monitor.</li>
+      <li><span>02</span><b class="ca">π-Atlas</b>, a single VLA for all skills, conditioned on robot-relative target poses and trained on teleoperated demonstrations labeled by retroactive mapping.</li>
+      <li><span>03</span>Preliminary real-world results consistent with H1 and H2: <span class="ca">Cartographer</span> outperforms prior systems, and <span class="ca">π-Atlas</span> outperforms language-only and dense-map VLAs.</li>
+    </ol>
+  </section>
+
+  <!-- ========================================================== method -->
+  <section class="block" id="method">
+    <h3 class="rv">Perceive, plan, act, reflect</h3>
+    <p class="rv">From the robot's observations <i>o<sub>t</sub></i>, a mapper maintains a dynamic spatial map <i>𝓜<sub>t</sub></i>. Given an instruction <i>ℓ</i>,
+      an LLM planner queries the map and writes a plan of skills and target ids; a rule-based harness resolves each target to a robot-relative pose
+      <i>p<sub>k</sub></i> and hands it to <span class="ca">π-Atlas</span>. A value function watches the rollout and decides when to advance, or sends a report
+      back to the planner to replan.</p>
+
+    <figure class="wide zoom rv" id="fig2">
+      <img class="framed" src="assets/img/method.jpg" alt="Method overview in four columns: Perceive, Plan, Act, Reflect." width="2061" height="864">
+      <figcaption><b>Fig. 2. <span class="ca">Cartographer</span> method overview.</b> <i>Perceive:</i> a dynamic spatial map <i>𝓜<sub>t</sub></i> (a spatio-temporal
+        object graph over the scene) is built online from the robot's observations. <i>Plan:</i> the Agentic Planner queries <i>𝓜<sub>t</sub></i> to turn the language
+        query into a plan of skills and target ids; the Plan Harness resolves each target id to a robot-relative pose. <i>Act:</i> <span class="ca">π-Atlas</span>
+        acts on the subtask prompt with the target position appended. <i>Reflect:</i> a spatial value function scores progress, and an exponential moving average of
+        it decides completion; on a stall or failure, the rollout goes back to planning. Traces are from a real kitchen rollout. Select a stage below for details.</figcaption>
+    </figure>
+
+    <div class="loop rv" role="tablist" aria-label="Method stages">
+      <button role="tab" data-stage="perceive" aria-selected="true"><b>Perceive</b><span>dynamic spatial map</span></button>
+      <button role="tab" data-stage="plan" aria-selected="false"><b>Plan</b><span>agentic planner + harness</span></button>
+      <button role="tab" data-stage="act" aria-selected="false"><b>Act</b><span>π-Atlas</span></button>
+      <button role="tab" data-stage="reflect" aria-selected="false"><b>Reflect</b><span>value-function monitor</span></button>
+    </div>
+
+    <div class="stage-panel" role="tabpanel" data-panel="perceive">
+      <img src="assets/img/method_perceive.jpg" alt="Perceive column of the method figure" data-full="assets/img/method_perceive.jpg">
+      <div>
+        <h4>Perceive: a dynamic spatial representation</h4>
+        <p>For the planner and policy to act on objects, the spatial representation must be accurate, interactable, and dynamic. We build on SuperMap,
+          which maintains a spatio-temporal map of open-vocabulary object instances, prunes objects that are moved or removed, and lets a vision-language model
+          query the map, including its history.</p>
+        <p>In mobile manipulation many changes are caused by the robot itself, often while its gripper hides the object. We therefore add two capabilities:</p>
+        <ul>
+          <li>the robot's gripper state and current subtask are used to carry held objects, place them on release, and track objects placed inside containers such as drawers and fridges;</li>
+          <li>the map supplies the manipulation policy with the 3D position of the target object together with its subtask.</li>
+        </ul>
+        <p>The map keeps the clearest view of each object, so the planner can compare similar objects to disambiguate the target.</p>
+      </div>
+    </div>
+    <div class="stage-panel" role="tabpanel" data-panel="plan" hidden>
+      <img src="assets/img/method_plan.jpg" alt="Plan column of the method figure">
+      <div>
+        <h4>Plan: an agentic planner and a plan harness</h4>
+        <p>The planner is an LLM agent with three tools: <b>query map</b>, which retrieves objects by name or by their relation to another object, together with
+          their clearest views; <b>view frames</b>, which retrieves camera frames from the current rollout; and <b>primitives</b>, a small set of non-policy
+          motions (move forward or sideways, home the robot).</p>
+        <span class="eq">𝒫 = {(s<sub>k</sub>, id<sub>k</sub>)}<sub>k=1…K</sub></span>
+        <p>Given the instruction, the LLM queries the map, uses the returned images to reject false-positive detections and to disambiguate similar objects, and
+          writes a plan over the skills <span class="ca">π-Atlas</span> can execute. The <b>Plan Harness</b>, a lightweight rule-based component, then runs the
+          plan, so the LLM is called again only when a step fails: it resolves each id<sub>k</sub> in the map to a robot-relative pose <i>p<sub>k</sub></i>, issues
+          (<i>s<sub>k</sub></i>, <i>p<sub>k</sub></i>) to the policy, and advances when Reflect reports success. On a failure or stall it returns a rollout report to
+          the LLM, which can diagnose it, override a false alarm, retry from a different base pose, or replan.</p>
+      </div>
+    </div>
+    <div class="stage-panel" role="tabpanel" data-panel="act" hidden>
+      <img src="assets/img/method_act.jpg" alt="Act column of the method figure">
+      <div>
+        <h4>Act: π-Atlas, a spatially grounded VLA</h4>
+        <p>A single policy executes every skill in the plan. We fully fine-tune π<sub>0.5</sub> from its base checkpoint with a prompt that appends the
+          target's position in the robot's base frame, <i>p<sub>k</sub></i> = (x, y, z) in meters, written as text after the subtask instruction:</p>
+        <span class="eq">“close the drawer {0.42 0.19 0.56}”</span>
+        <p>From the head camera, both wrist cameras, and the 22-D joint state, the policy predicts a chunk of <i>H</i> absolute joint targets,
+          <i>a<sub>t:t+H</sub></i> = π<sub>θ</sub>(<i>o<sub>t</sub></i>, <i>s<sub>k</sub></i>, <i>p<sub>k</sub></i>).</p>
+        <p><b>Spatial targets for training.</b> Ordinary teleoperated demonstrations contain no target poses, so we recover them from maps built retroactively
+          for each recording. Each subtask is labeled with one target by its skill: the destination for <i>go to</i>; the held object for <i>pick</i>,
+          <i>handoff</i> and <i>operate</i>; the receptacle for <i>place</i>; and the handle's contact point for <i>open</i> and <i>close</i>.</p>
+      </div>
+    </div>
+    <div class="stage-panel" role="tabpanel" data-panel="reflect" hidden>
+      <img src="assets/img/method_reflect.jpg" alt="Reflect column of the method figure">
+      <div>
+        <h4>Reflect: a value-function monitor</h4>
+        <p>The Monitor decides when the Plan Harness advances and when to send a report back to the planner. Both decisions use a value function estimator</p>
+        <span class="eq">(v<sub>t</sub>, v<sub>t+Δ</sub>) = f(o<sub>t−h:t</sub>, s<sub>k</sub>, p<sub>k</sub>)</span>
+        <p>which estimates the progress of the current subtask, <i>v<sub>t</sub></i> ∈ [0, 1], from the past 8 s of observations, the instruction and, in the
+          spatial variant, the target. As in RECAP, each output is a distribution over value bins. Unlike RECAP, the VFE conditions on history, which separates
+          the onset of a subtask from its completion, and an auxiliary head predicts the value 1 s ahead.</p>
+        <p>A subtask is complete when the smoothed estimate crosses a threshold, and is flagged for intervention when it falls too far behind the value curve of a
+          typical successful run. The plot below shows both outcomes from a real rollout.</p>
+      </div>
+    </div>
+
+    <figure class="rv" id="fig3">
+      <div class="chart trace" id="trace-chart">
+        <div class="chart-head">
+          <div class="legend" id="trace-legend"></div>
+          <div class="chart-note">Hover to read the value</div>
+        </div>
+        <svg id="trace-svg" viewBox="0 0 900 300" role="img" aria-label="Value traces for two subtasks"></svg>
+        <div class="tip" id="trace-tip"></div>
+      </div>
+      <figcaption><b>Fig. 3. The monitor on a real rollout.</b> Value estimates (thin) and their exponential moving average (thick, τ = 4.25 s) for two subtasks of
+        the kitchen task “put the T block into the kitchen drawer”. “Pick up the T” crosses the 0.7 threshold and the harness advances; “close the drawer” stalls,
+        and the rollout is sent back to the planner, which moves the base and retries.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ========================================================== setup -->
+  <section class="block" id="setup">
+    <h3 class="rv">Robot, data and environment</h3>
+    <figure class="zoom rv" id="fig4">
+      <img class="framed" src="assets/img/setup.jpg" alt="The YOR mobile manipulator and the objects it manipulates." width="1380" height="568">
+      <figcaption><b>Fig. 4. Robot and environment.</b> Left: the YOR mobile manipulator. Right: objects cut out of head-camera frames from evaluation rollouts:
+        those the robot picks and places, and the articulated objects it loco-manipulates, drawn roughly to their relative size.</figcaption>
+    </figure>
+    <div class="stats rv">
+      <div><b>1,809</b><span>teleoperated episodes</span></div>
+      <div><b>6.6 h</b><span>of demonstrations at 30 Hz</span></div>
+      <div><b>76</b><span>subtask instructions, 8 skills</span></div>
+      <div><b>3</b><span>rooms: kitchen, living room, workshop</span></div>
+    </div>
+    <p class="rv"><b>Hardware.</b> The YOR mobile manipulator has two 7-DoF arms with grippers, a mobile base, a vertical lift, and a pan–tilt head with a
+      ZED 2i camera. The policy sees the head view and two wrist views; its 22-D state and action spaces cover the arm joints, the grippers, the neck, the base
+      velocity and the lift.</p>
+    <p class="rv"><b>Data.</b> Tasks cover navigation, pick-and-place, and articulated-object manipulation (fridge, freezer, microwave, drawers). Target positions
+      come from a <em>retroactive map</em> built offline for each recording with DROID-SLAM and SAM 3. Because objects are static until the robot interacts with
+      them, each object's first observed pose is back-filled to the start of the episode. We fine-tune all parameters of π<sub>0.5</sub> for 50k steps at batch
+      size 128 on 2 × H200 GPUs.</p>
+  </section>
+
+  <!-- ========================================================== results -->
+  <section class="block" id="results">
+    <h3 class="rv">Results</h3>
+    <p class="rv">We isolate each module in targeted experiments and compare the full system to prior work on three long-horizon tasks that chain navigation
+      and manipulation: bring the <b>chili</b> from the workshop to a living-room plate, plate the <b>eggplant</b>, and put the <b>T block</b> from the drawer
+      unit into the kitchen drawer. In the charts, the solid segment of each bar is the <b>success rate</b>, the fraction of trials in which every subtask
+      succeeded; the light segment is the progress rate for systems and the subtask success rate for policies.</p>
+
+    <h4 class="rv"><span class="q">Q1</span>How does Cartographer compare to other mobile manipulation systems?</h4>
+    <p class="rv">We compare against <b>BUMBLE</b>, which selects skills with a VLM, and <b>DynaMem</b>, which localizes objects in a dynamic voxel memory,
+      both ported to our robot with A* navigation on an occupancy grid built online. In both, all manipulation is run by the π<sub>0.5</sub> policy baseline.</p>
+    <figure class="rv" id="fig5">
+      <div class="chart bars" data-level="system">
+        <div class="chart-head"><div class="legend"></div>
+          <div class="seg" role="group" aria-label="Grouping"><button aria-pressed="true" data-view="task">Per task</button><button aria-pressed="false" data-view="all">Pooled</button></div></div>
+        <svg viewBox="0 0 900 330" role="img" aria-label="System comparison bar chart"></svg>
+        <div class="tip"></div>
+      </div>
+      <figcaption><b>Fig. 5. System comparison</b> (5 trials per task). Solid: success rate; light: progress rate, the fraction of subtasks completed in order
+        before the first failure. Up to three minor human interventions per trial were allowed to prevent collisions. Hover a bar for details.</figcaption>
+    </figure>
+
+    <h4 class="rv"><span class="q">Q2</span>How does spatial grounding affect the policy?</h4>
+    <p class="rv">We isolate the policy by giving it the subtasks of the same three tasks one at a time. Both baselines are fine-tuned exactly as
+      <span class="ca">π-Atlas</span>: <b>π<sub>0.5</sub></b> is prompted with the subtask alone, and <b>SERF</b> conditions π<sub>0.5</sub> on a dense feature map
+      of the scene, tokenized around the robot and end-effector poses.</p>
+    <figure class="rv" id="fig6">
+      <div class="chart bars" data-level="policy">
+        <div class="chart-head"><div class="legend"></div>
+          <div class="seg" role="group" aria-label="Grouping"><button aria-pressed="true" data-view="task">Per task</button><button aria-pressed="false" data-view="all">Pooled</button></div></div>
+        <svg viewBox="0 0 900 330" role="img" aria-label="Policy comparison bar chart"></svg>
+        <div class="tip"></div>
+      </div>
+      <figcaption><b>Fig. 6. Policy comparison</b> (10 trials per task). Solid: success rate; light: subtask success rate. Policies keep running after a failed
+        subtask, so every subtask is scored. SERF on the T block is pending.</figcaption>
+    </figure>
+
+    <h4 class="rv"><span class="q">Q3</span>Which spatial representation helps the most?</h4>
+    <p class="rv">We compare HOV-SG, ConceptGraphs, DynaMem and SuperMap* (SuperMap with our additions) on 872 recordings. All methods receive the same RGB-D
+      frames and camera poses, are queried for the same objects by name, and are scored against reference object positions.</p>
+    <div class="rv" id="tab1">
+      <table class="tbl">
+        <thead><tr><th>Method</th><th>Moved object at its<br>new position (m) ↓</th><th>Object inside<br>a container (m) ↓</th><th>Stale copies<br>after a move (%) ↓</th></tr></thead>
+        <tbody>
+          <tr><td>HOV-SG</td><td><span class="cell">1.05</span></td><td><span class="cell">0.33</span></td><td><span class="cell">23.5</span></td></tr>
+          <tr><td>ConceptGraphs</td><td><span class="cell">0.39</span></td><td><span class="cell">0.25</span></td><td><span class="cell">42.1</span></td></tr>
+          <tr><td>DynaMem</td><td><span class="cell">0.74</span></td><td><span class="cell">0.34</span></td><td class="best"><span class="cell">2.9</span></td></tr>
+          <tr class="ours"><td>SuperMap* (ours)</td><td class="best"><span class="cell">0.06</span></td><td class="best"><span class="cell">0.08</span></td><td><span class="cell">5.6</span></td></tr>
+        </tbody>
+      </table>
+      <p class="chart-note"><b>Table I.</b> Median localization error after an object is moved more than 30 cm, median error for objects placed inside drawers,
+        fridges, freezers and microwaves, and how often a map's top answer for a moved object is still its previous location. Best per column highlighted.</p>
+    </div>
+    <p class="rv" style="margin-top:16px">SuperMap* localizes moved objects to 6 cm and objects inside containers to 8 cm, against 39 cm and 25 cm for the next best
+      method. DynaMem leaves the fewest stale copies, which points to the next improvement: clear outdated object positions as quickly as DynaMem does.</p>
+
+    <h4 class="rv"><span class="q">Q4</span>How does spatial grounding affect the monitor?</h4>
+    <p class="rv">We compare the VFE against RECAP, which lacks history and horizon supervision; a completion classifier trained on the same inputs; and
+      Robometer, a pretrained progress estimator used zero-shot.</p>
+    <figure class="zoom rv" id="fig7">
+      <img class="framed" src="assets/img/monitor_timing.jpg" alt="Ridgeline plot of when each monitor first claims success relative to the true success." width="1600" height="994">
+      <figcaption><b>Fig. 7. Timing of claimed success.</b> For each successful subtask, the time at which each method first claims success, relative to the true
+        success. The shaded band marks the acceptance window (−3 to +1 s). Side bars give the percentage of claims more than 10 s early (left) and of subtasks
+        with no claim (right); n = 194 successful subtasks.</figcaption>
+    </figure>
+    <p class="rv">The effect of spatial grounding on the monitor is small and mixed: it marginally reduces missed completions for the VFE (52% → 50%) and
+      Robometer (91% → 87%), and marginally increases them for RECAP and the classifier. Spatial conditioning helps on locomotion subtasks and hurts on
+      manipulation ones. We attribute the limited effect to the current task set, in which the target is usually in view; we expect the spatial variants to
+      pull ahead once out-of-domain tasks with unfamiliar layouts and out-of-view targets are added.</p>
+  </section>
+
+  <!-- ========================================================== conclusion -->
+  <section class="block" id="conclusion">
+    <h3 class="rv">Conclusion</h3>
+    <p class="rv"><span class="ca">Cartographer</span> grounds every stage of the perceive–plan–act–reflect loop in space. A dynamically updated scene graph
+      supplies the planner with objects and their views, the planner passes each atomic skill a robot-relative target, a single spatially grounded VLA,
+      <span class="ca">π-Atlas</span>, executes every skill, and a spatially grounded value function decides when to advance or replan. In preliminary
+      real-world trials, <span class="ca">Cartographer</span> outperforms prior mobile manipulation systems, and <span class="ca">π-Atlas</span> improves skill
+      execution over language-only and dense-map conditioning.</p>
+    <p class="rv">Because the policy receives only a robot-relative pose, we expect these gains to carry over to scenes and tasks beyond the training
+      distribution. Next, we will strengthen these results with more rollouts and tasks, and test generalization directly by moving objects and furniture,
+      adding distractors that make language grounding ambiguous, and recombining skills into long-horizon tasks unseen in training.</p>
+  </section>
+
+  <!-- ========================================================== citation -->
+  <section class="block" id="cite">
+    <h3 class="rv">Citation</h3>
+    <div class="bib rv">
+      <button type="button" id="copy-bib">Copy BibTeX</button>
+<pre id="bibtex">@misc{macesanu2026cartographer,
+  title  = {Spatial Grounding Bridges Navigation and Manipulation
+            in Long-Horizon Mobile Manipulation},
+  author = {Macesanu, Luca and Patil, Aditya and Sharma, Archit and
+            Imam, Kamil and Cholakov, Ivan and Clark, Christopher M.
+            and Feng, Chen and Zhang, Juexiao},
+  year   = {2026},
+  note   = {In submission}
+}</pre>
+    </div>
+  </section>
+
+  <!-- ========================================================== team -->
+  <section class="block" id="team">
+    <h3 class="rv">Team</h3>
+    <div class="team rv">
+      <div class="person"><a href="https://lucamacesanu.wixsite.com/lucamacesanu">Luca Macesanu</a><small>NYU</small></div>
+      <div class="person"><a href="https://adityx23.github.io/adityapatil/">Aditya Patil</a><small>NYU</small></div>
+      <div class="person"><a href="https://hannibalofbarca.github.io/">Archit Sharma</a><small>NYU</small></div>
+      <div class="person"><span>Kamil Imam</span><small>NYU</small></div>
+      <div class="person"><span>Ivan Cholakov</span><small>NYU</small></div>
+      <div class="person"><a href="https://engineering.nyu.edu/faculty/christopher-clark">Christopher M. Clark</a><small>NYU · co-advising</small></div>
+      <div class="person"><a href="https://engineering.nyu.edu/faculty/chen-feng">Chen Feng</a><small>NYU · co-advising</small></div>
+      <div class="person"><a href="https://juexzz.github.io/">Juexiao Zhang</a><small>NYU · co-advising</small></div>
+    </div>
+    <p class="affil rv">New York University, New York, NY, USA</p>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 Cartographer</span>
+  <span>Page style after <a href="https://lair-research-nyu.github.io/Embodied-at-Sea/">Embodied at Sea</a></span>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Figure" aria-hidden="true"><span class="x">×</span><img alt=""></div>
+
+<script src="data/results.js?v=1"></script>
+<script src="data/traces.js?v=1"></script>
+<script src="assets/js/site.js?v=1"></script>
+</body>
+</html>
