@@ -14,7 +14,7 @@
 
   /* ------------------------------------------------------------ hero: word follows the reel */
   (() => {
-    const word = $("#cycle-word"), video = $("#reel"), label = $("#clip-label"), R = window.REEL;
+    const word = $("#cycle-word"), video = $("#reel"), R = window.REEL;
     if (!word) return;
     const WORDS = ["perception", "planning", "acting", "reflecting"];
     const setWord = (w) => {
@@ -32,7 +32,6 @@
         if (c === last) return;
         last = c;
         setWord(c.word);
-        if (label) label.innerHTML = `Training data · <b>${c.task}</b>`;
       });
       // parallax, as on the reference page
       let ticking = false;
